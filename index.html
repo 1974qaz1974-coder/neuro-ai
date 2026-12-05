@@ -35,7 +35,25 @@ promptField.setAttribute('placeholder','');promptTimer=window.setTimeout(animate
 const $=id=>document.getElementById(id);
 let currentUser=null, currentChatId=crypto.randomUUID(), conversation=[];
 const authMessage=$('authMessage'), authStatus=$('authStatus');
-function sayAuth(message,error=false){authMessage.textContent=message;authMessage.style.color=error?'#ff9b9b':'#9aabba';}
+let authCountdownTimer=null;
+function sayAuth(message,error=false){
+  if(authCountdownTimer){clearInterval(authCountdownTimer);authCountdownTimer=null;}
+  authMessage.style.color=error?'#ff9b9b':'#9aabba';
+  const match=message.match(/only request this after\\s+(\\d+)\\s+seconds?/i);
+  if(!match){authMessage.textContent=message;return;}
+  let remaining=Number(match[1]);
+  const render=()=>{authMessage.textContent='Защита Supabase: повторный запрос будет доступен через '+remaining+' сек.';};
+  render();
+  authCountdownTimer=setInterval(()=>{
+    remaining=Math.max(0,remaining-1);
+    if(remaining===0){
+      clearInterval(authCountdownTimer);authCountdownTimer=null;
+      authMessage.textContent='Ожидание завершено. Теперь можно повторить запрос.';
+      return;
+    }
+    render();
+  },1000);
+}
 function renderAuth(user){currentUser=user;$('authFields').hidden=!!user;$('loginBtn').hidden=!!user;$('signupBtn').hidden=!!user;$('logoutBtn').hidden=!user;authStatus.textContent=user?'· '+user.email:'· Войдите для облачной истории';}
 async function loadCloudChats(){if(!currentUser)return;const {data,error}=await supabase.from('chats').select('id,title,messages,updated_at').order('updated_at',{ascending:false}).limit(30);if(error){sayAuth('Не удалось загрузить облачную историю: '+error.message,true);return;}if(data?.length){const recent=data[0];currentChatId=recent.id;conversation=Array.isArray(recent.messages)?recent.messages:[];const log=$('log');log.innerHTML='';for(const m of conversation){const el=document.createElement('div');el.className='bubble '+(m.role==='user'?'user':'');el.textContent=m.content;log.append(el);}sayAuth('Облачная история синхронизирована. Диалогов: '+data.length);}}
 async function saveCloudChat(){if(!currentUser)return;const first=conversation.find(m=>m.role==='user')?.content||'Новый диалог';const {error}=await supabase.from('chats').upsert({id:currentChatId,user_id:currentUser.id,title:first.slice(0,70),messages:conversation,updated_at:new Date().toISOString()});if(error)sayAuth('Не удалось сохранить диалог: '+error.message,true);}
