@@ -6,7 +6,7 @@ const promptIdeas=['Составь план развития моего прое
 let ideaIndex=0,charIndex=0,deleting=false,promptTimer=null,promptStopped=false;
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animatePrompt(){
- if(promptStopped||document.activeElement===promptField||promptField.value)return;
+ if(promptStopped||promptField.value)return;
  const phrase=promptIdeas[ideaIndex];
  charIndex+=deleting?-1:1;
  promptField.placeholder=phrase.slice(0,Math.max(0,charIndex));
@@ -19,5 +19,4 @@ function stopPrompt(){promptStopped=true;clearTimeout(promptTimer);promptField.p
 if(reduceMotion){promptField.placeholder='Например: составь план развития моего проекта'}
 else{promptTimer=setTimeout(animatePrompt,650)}
 promptField.addEventListener('input',()=>{if(promptField.value.length)stopPrompt()});
-promptField.addEventListener('focus',()=>{clearTimeout(promptTimer);promptField.placeholder='Спросите о чём угодно...'});
 promptField.addEventListener('keydown',e=>{if(e.key.length===1||e.key==='Backspace'||e.key==='Delete')stopPrompt()});document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();let q=document.querySelector('#q'),v=q.value.trim();if(!v)return;let log=document.querySelector('#log');log.querySelector('.center')?.remove();let u=document.createElement('div');u.className='bubble user';u.textContent=v;log.append(u);q.value='';let a=document.createElement('div');a.className='bubble';a.textContent='Это демонстрационный режим NEURO AI. Подключение реальной языковой модели ещё не выполнено. Ваш запрос: '+v;log.append(a);log.scrollTop=log.scrollHeight});</script></body></html>
