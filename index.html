@@ -112,7 +112,7 @@ let authCountdownTimer=null;
 function sayAuth(message,error=false){
   if(authCountdownTimer){clearInterval(authCountdownTimer);authCountdownTimer=null;}
   authMessage.style.color=error?'#ff9b9b':'#9aabba';
-  const match=message.match(/only request this after\\s+(\\d+)\\s+seconds?/i);
+  const match=message.match(/only request this after\s+(\d+)\s+seconds?/i);
   if(!match){authMessage.textContent=message;return;}
   let remaining=Number(match[1]);
   const render=()=>{authMessage.textContent='Защита Supabase: повторный запрос будет доступен через '+remaining+' сек.';};
