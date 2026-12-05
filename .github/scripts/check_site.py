@@ -31,7 +31,7 @@ if missing:
 if 'opacity:1}}.composerfoot' in html or '50%{background-position:100% 50%}}' in html:
     sys.exit("FAIL: malformed CSS fragment detected")
 
-scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, re.I)
 if not scripts:
     sys.exit("FAIL: no inline JavaScript found")
 
