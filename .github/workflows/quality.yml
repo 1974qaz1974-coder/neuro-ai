@@ -1,0 +1,22 @@
+name: NEURO AI quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check required page elements and extract JavaScript
+        run: python .github/scripts/check_site.py
+      - name: Check JavaScript syntax
+        run: node --check /tmp/neuro-ai-inline.js
