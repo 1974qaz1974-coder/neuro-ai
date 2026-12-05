@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast, dependency-free smoke checks for the NEURO AI static site."""
+"""Dependency-free smoke checks for the NEURO AI static site."""
 from pathlib import Path
 import re
 import sys
@@ -15,16 +15,25 @@ required = [
     'id="q"',
     'id="form"',
     'id="log"',
-    "animatePrompt",
-    "promptIdeas",
+    'id="authPanel"',
+    'id="sendBtn"',
+    'id="composeStatus"',
+    'placeholder="Напишите свой запрос…"',
+    'maxlength="12000"',
+    "functions/v1/neuro-chat",
+    "addEventListener('submit'",
+    "saveCloudChat",
 ]
 missing = [item for item in required if item not in html]
 if missing:
     sys.exit("FAIL: missing required site elements: " + ", ".join(missing))
 
-scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, re.I)
+if 'opacity:1}}.composerfoot' in html or '50%{background-position:100% 50%}}' in html:
+    sys.exit("FAIL: malformed CSS fragment detected")
+
+scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
 if not scripts:
     sys.exit("FAIL: no inline JavaScript found")
 
-Path("/tmp/neuro-ai-inline.js").write_text("\n".join(scripts), encoding="utf-8")
-print(f"PASS: basic HTML smoke checks; extracted {len(scripts)} inline script(s)")
+Path("/tmp/neuro-ai-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+print(f"PASS: NEURO AI page smoke checks; extracted {len(scripts)} inline script(s)")
