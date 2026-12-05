@@ -28,6 +28,10 @@ required = [
     "newChatBtn",
     "renderChatHistory",
     "openCloudChat",
+    "tile-action",
+    "data-prompt",
+    "skip-link",
+    "maxlength=\"12000\"",
 ]
 missing = [item for item in required if item not in html]
 if missing:
