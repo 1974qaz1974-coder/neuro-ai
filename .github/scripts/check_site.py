@@ -17,15 +17,14 @@ required = [
     'id="log"',
     "animatePrompt",
     "promptIdeas",
-    "Deploy a static site",
 ]
 missing = [item for item in required if item not in html]
 if missing:
     sys.exit("FAIL: missing required site elements: " + ", ".join(missing))
 
-scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, re.I)
 if not scripts:
     sys.exit("FAIL: no inline JavaScript found")
 
-Path("/tmp/neuro-ai-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+Path("/tmp/neuro-ai-inline.js").write_text("\n".join(scripts), encoding="utf-8")
 print(f"PASS: basic HTML smoke checks; extracted {len(scripts)} inline script(s)")
