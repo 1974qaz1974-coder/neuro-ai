@@ -38,6 +38,50 @@ footer{max-width:1440px;margin:auto;padding:32px 8%;border-color:#ffffff12}foote
 @media(max-width:420px){h1{font-size:46px}.hero .actions .btn{width:100%;text-align:center}.nav .brand{font-size:15px}.mock-actions{grid-template-columns:1fr}.mock-actions span:first-child{grid-column:auto}.hero-proof{flex-direction:column;gap:8px}}
 @media(prefers-reduced-motion:reduce){.mock{animation:none}.btn,.tile,.plan,.step{transition:none}}
 
+
+/* Mobile-first overflow correction: tablet and phone layouts */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.hero,.hero>div,.mock,.section,.chat,.grid,.plans{min-width:0;max-width:100%}
+.hero{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)}
+.hero>div:first-child{min-width:0}
+.hero h1{overflow-wrap:normal;word-break:normal}
+.mock{width:100%;min-width:0}
+.mock-actions span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1100px){
+ .hero{grid-template-columns:minmax(0,1fr);gap:38px;padding:72px 7%;min-height:0}
+ .hero>div:first-child{width:100%;max-width:760px}
+ .mock{width:100%;max-width:620px;margin:0 auto}
+ .hero h1{font-size:clamp(43px,8vw,68px)}
+}
+@media(max-width:600px){
+ .nav{gap:10px;padding:12px 16px}
+ .brand{font-size:14px;letter-spacing:.07em}
+ .nav>.btn{font-size:11px;padding:11px 12px;white-space:nowrap}
+ .hero{padding:55px 22px 48px;gap:32px}
+ .hero h1{font-size:clamp(40px,12vw,56px);line-height:1.04;margin:20px 0}
+ .lead{font-size:15px;line-height:1.7}
+ .hero .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .hero .actions .btn{width:100%;text-align:center}
+ .hero-proof{font-size:11px}
+ .mock{padding:22px 17px;border-radius:20px}
+ .assistant-orbit{height:138px}
+ .orbit-one{width:min(230px,82vw)}
+ .orbit-two{width:min(190px,72vw)}
+ .mock h3{font-size:23px}
+ .mock-actions{grid-template-columns:minmax(0,1fr);gap:8px}
+ .mock-actions span:first-child{grid-column:auto}
+ .mock-actions span{font-size:12px}
+ .mock-prompt{font-size:11px}
+ .section{padding:68px 22px}
+ .center h2{font-size:34px}
+ .tile,.plan{padding:23px}
+ .chat{padding:14px}
+ #authFields{grid-template-columns:minmax(0,1fr)!important}
+ #authPanel .btn{padding:12px 15px}
+ footer{padding:25px 22px;gap:12px;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.assistant-orbit,.orbit,.core{animation:none!important}}
+
 </style></head><body><header class="nav"><div class="brand">N<i>•</i> NEURO AI</div><nav><a href="#features">Возможности</a><a href="#process">Как работает</a><a href="#plans">Тарифы</a></nav><a class="btn" href="#workspace">Открыть NEURO AI ↗</a></header><main><section class="hero"><div class="reveal"><div class="eyebrow"><span class="eyebrow-dot"></span> ИНТЕЛЛЕКТУАЛЬНОЕ ПРОСТРАНСТВО НОВОГО ПОКОЛЕНИЯ</div><h1>Ваши идеи.<br><span class="grad">На новом уровне.</span></h1><p class="lead">NEURO AI помогает превращать мысли в ясные планы, сложные вопросы — в понятные ответы, а рутинные задачи — в готовые решения.</p><div class="actions"><a class="btn hero-cta" href="#workspace">Начать работу <span>↗</span></a><a class="btn outline" href="#features">Открыть возможности</a></div><div class="hero-proof"><span><i>✦</i> Один диалог — много задач</span><span><i>◈</i> Ваше пространство для идей</span></div></div><div class="mock reveal"><div class="mocktop"><span class="live-dot"></span> NEURO AI <small class="muted"> · ВАШ ИИ-ПОМОЩНИК</small></div><div class="assistant-orbit"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">N<span>•</span></div></div><div class="mock-kicker">С ЧЕГО НАЧНЁМ?</div><h3>Одна задача.<br><span class="grad">Новые возможности.</span></h3><p class="muted">Выберите направление — или задайте свой вопрос</p><div class="mock-actions"><span>✧ Идеи и стратегия</span><span>⌘ Тексты и контент</span><span>◈ Анализ и решения</span></div><div class="mock-prompt"><span>Напишите свой запрос…</span><b>↑</b></div><p class="mock-foot">NEURO AI <i>INTELLIGENCE, IN FLOW</i></p></div></section><section class="section" id="features"><div class="center reveal"><div class="eyebrow">ОДИН ИНТЕРФЕЙС — МНОГО ВОЗМОЖНОСТЕЙ</div><h2>Меньше рутины.<br><span class="grad">Больше результата.</span></h2><p>От первого вопроса до продуманного решения — без лишней сложности.</p></div><div class="grid"><article class="tile reveal"><div class="ico">✳</div><h3>Думайте глубже</h3><p>Структурируйте мысли, разбирайте сложные темы и превращайте вопросы в ясные решения.</p></article><article class="tile reveal"><div class="ico">⌘</div><h3>Создавайте быстрее</h3><p>Черновики, планы, тексты и новые концепции — в одном рабочем пространстве.</p></article><article class="tile reveal"><div class="ico">↗</div><h3>Исследуйте точнее</h3><p>Собирайте информацию, сравнивайте варианты и находите новые направления.</p></article></div></section><section class="section workflow" id="process"><div class="center reveal"><div class="eyebrow">ВАШ РАБОЧИЙ ПОТОК</div><h2>Начать просто.<br><span class="grad">Двигаться дальше — легко.</span></h2></div><div class="steps"><div class="step reveal"><b>01</b><div><h3>Сформулируйте задачу</h3><p>Опишите, что хотите понять, придумать или выполнить.</p></div></div><div class="step reveal"><b>02</b><div><h3>Выберите направление</h3><p>Настройте стиль мышления под конкретную задачу.</p></div></div><div class="step reveal"><b>03</b><div><h3>Развивайте результат</h3><p>Уточняйте и продолжайте работу в одном месте.</p></div></div></div></section><section class="section" id="workspace"><div class="center reveal"><div class="eyebrow">ПОПРОБУЙТЕ NEURO AI</div><h2>Ваш следующий шаг<br><span class="grad">начинается здесь.</span></h2><p>Войдите в аккаунт, чтобы открыть персональное пространство и сохранять историю диалогов.</p></div><div class="chat reveal"><div id="authPanel" style="padding:18px;border:1px solid #ffffff20;border-radius:14px;margin:18px 0;background:#0b1420">
   <div style="font-weight:700;margin-bottom:12px">Аккаунт NEURO AI <span id="authStatus" class="muted">· Войдите для облачной истории</span></div>
   <div id="authFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px">
