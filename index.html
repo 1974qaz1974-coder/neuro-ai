@@ -96,7 +96,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     <button class="btn outline" type="button" id="logoutBtn" hidden>Выйти</button>
   </div>
   <p id="authMessage" class="muted" role="status" style="margin:10px 0 0"></p>
-</div><b>✳ &nbsp; Новый диалог <span class="muted">· Preview</span></b><div class="chatlog" id="log"><div class="center"><div class="core">✳</div><h3>С чего начнём?</h3><p class="muted">Напишите запрос, чтобы увидеть сценарий работы.</p></div></div><form class="composer" id="form"><div id="promptHint" aria-hidden="true">Спросите NEURO AI о чём угодно…</div><textarea id="q" rows="2" placeholder="Введите запрос…" aria-label="Введите запрос"></textarea><div class="composerfoot"><span>Облачная история и персональные диалоги после входа</span><button class="btn">Отправить ↑</button></div></form></div><p class="muted" style="text-align:center">Доступ к диалогу открывается после входа в аккаунт.</p></section><section class="section" id="plans"><div class="center reveal"><div class="eyebrow">ГИБКИЙ ФОРМАТ РАБОТЫ</div><h2>Начните с главного.<br><span class="grad">Расширяйте возможности.</span></h2><p>Сейчас мы открываем базовое пространство NEURO AI. Дополнительные тарифы и функции будут представлены отдельно.</p></div><div class="plans"><article class="plan reveal"><label>START</label><h3>Личное пространство</h3><p>Начните знакомство с NEURO AI и настройте свой рабочий процесс.</p><strong>Базовый доступ</strong><ul><li>Личный аккаунт</li><li>История диалогов</li><li>Единое пространство для задач</li></ul><a class="btn outline" href="#workspace">Открыть пространство</a></article><article class="plan hot reveal"><label>PRO · В РАЗРАБОТКЕ</label><h3>Больше глубины</h3><p>Для тех, кто хочет расширить сценарии использования.</p><strong>Скоро</strong><ul><li>Дополнительные инструменты</li><li>Расширенные рабочие сценарии</li></ul><a class="btn" href="#workspace">Следить за запуском</a></article><article class="plan reveal"><label>BUSINESS · В РАЗРАБОТКЕ</label><h3>Для команд и проектов</h3><p>Общее пространство для совместной работы и сложных процессов.</p><strong>Скоро</strong><ul><li>Командные сценарии</li><li>Расширенное управление</li></ul><a class="btn outline" href="#workspace">Узнать о запуске</a></article></div></section></main><footer><b>NEURO AI · INTELLIGENCE, IN FLOW</b><span>© 2026 · Концепция продукта</span></footer><script>
+</div><b>✳ &nbsp; Новый диалог <span class="muted">· Preview</span></b><div class="chatlog" id="log"><div class="center"><div class="core">✳</div><h3>С чего начнём?</h3><p class="muted">Напишите запрос, чтобы увидеть сценарий работы.</p></div></div><form class="composer" id="form"><div id="promptHint" aria-hidden="true">Спросите NEURO AI о чём угодно…</div><textarea id="q" rows="2" placeholder="" aria-label="Введите запрос"></textarea><div class="composerfoot"><span>Облачная история и персональные диалоги после входа</span><button class="btn">Отправить ↑</button></div></form></div><p class="muted" style="text-align:center">Доступ к диалогу открывается после входа в аккаунт.</p></section><section class="section" id="plans"><div class="center reveal"><div class="eyebrow">ГИБКИЙ ФОРМАТ РАБОТЫ</div><h2>Начните с главного.<br><span class="grad">Расширяйте возможности.</span></h2><p>Сейчас мы открываем базовое пространство NEURO AI. Дополнительные тарифы и функции будут представлены отдельно.</p></div><div class="plans"><article class="plan reveal"><label>START</label><h3>Личное пространство</h3><p>Начните знакомство с NEURO AI и настройте свой рабочий процесс.</p><strong>Базовый доступ</strong><ul><li>Личный аккаунт</li><li>История диалогов</li><li>Единое пространство для задач</li></ul><a class="btn outline" href="#workspace">Открыть пространство</a></article><article class="plan hot reveal"><label>PRO · В РАЗРАБОТКЕ</label><h3>Больше глубины</h3><p>Для тех, кто хочет расширить сценарии использования.</p><strong>Скоро</strong><ul><li>Дополнительные инструменты</li><li>Расширенные рабочие сценарии</li></ul><a class="btn" href="#workspace">Следить за запуском</a></article><article class="plan reveal"><label>BUSINESS · В РАЗРАБОТКЕ</label><h3>Для команд и проектов</h3><p>Общее пространство для совместной работы и сложных процессов.</p><strong>Скоро</strong><ul><li>Командные сценарии</li><li>Расширенное управление</li></ul><a class="btn outline" href="#workspace">Узнать о запуске</a></article></div></section></main><footer><b>NEURO AI · INTELLIGENCE, IN FLOW</b><span>© 2026 · Концепция продукта</span></footer><script>
 (function(){
  const phrases=[
   "Составь план развития моего проекта",
@@ -110,19 +110,21 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  const hint=document.getElementById("promptHint");
  const field=document.getElementById("q");
  if(!hint||!field)return;
- let phraseIndex=0,position=0,removing=false,timer=null,paused=false;
+ let phraseIndex=0,position=0,removing=false,timer=null,focused=false;
+ function stop(){clearTimeout(timer);timer=null;}
  function tick(){
-  if(paused||field.value.trim()){timer=setTimeout(tick,250);return;}
+  if(focused||field.value.trim()){stop();hint.textContent="";return;}
   const phrase=phrases[phraseIndex];
   position+=removing?-1:1;
   hint.textContent=phrase.slice(0,position);
-  let delay=removing?32:68;
-  if(!removing&&position>=phrase.length){removing=true;delay=1500;}
-  else if(removing&&position<=0){removing=false;phraseIndex=(phraseIndex+1)%phrases.length;delay=350;}
+  let delay=removing?30:62;
+  if(!removing&&position>=phrase.length){removing=true;delay=1450;}
+  else if(removing&&position<=0){removing=false;phraseIndex=(phraseIndex+1)%phrases.length;delay=320;}
   timer=setTimeout(tick,delay);
  }
- field.addEventListener("input",function(){if(field.value.trim()){paused=true;clearTimeout(timer);hint.textContent="";}else if(paused){paused=false;position=0;removing=false;timer=setTimeout(tick,250);}});
- field.addEventListener("focus",function(){if(!field.value.trim()&&!timer){paused=false;timer=setTimeout(tick,150);}});
+ field.addEventListener("focus",()=>{focused=true;stop();hint.textContent="";});
+ field.addEventListener("input",()=>{if(field.value.trim()){stop();hint.textContent="";}});
+ field.addEventListener("blur",()=>{focused=false;if(!field.value.trim()){position=0;removing=false;hint.textContent="";timer=setTimeout(tick,350);}});
  timer=setTimeout(tick,500);
 })();
 </script><script type="module">
@@ -135,15 +137,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const chatEndpoint = SUPABASE_URL + "/functions/v1/neuro-chat";
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
-const promptField=document.querySelector('#q');
-const promptIdeas=['Составь план развития моего проекта','Объясни сложную тему простыми словами','Напиши продающий текст для моего продукта','Проанализируй данные и найди закономерности','Придумай идеи для нового бизнеса','Подготовь профессиональное письмо','Помоги организовать задачи на неделю'];
-let ideaIndex=0,charIndex=0,deleting=false,promptTimer=null,promptStopped=false;
-function animatePrompt(){if(promptStopped||!promptField||promptField.value.length)return;const phrase=promptIdeas[ideaIndex];charIndex+=deleting?-1:1;promptField.setAttribute('placeholder',phrase.slice(0,charIndex)+'▏');let delay=deleting?35:75;if(!deleting&&charIndex>=phrase.length){deleting=true;delay=1700;}else if(deleting&&charIndex<=0){deleting=false;ideaIndex=(ideaIndex+1)%promptIdeas.length;delay=400;}promptTimer=window.setTimeout(animatePrompt,delay);}
-function stopPrompt(){if(!promptField||!promptField.value.length)return;promptStopped=true;window.clearTimeout(promptTimer);promptField.setAttribute('placeholder','Спросите о чём угодно...');}
-promptField.addEventListener('input',stopPrompt);
-promptField.addEventListener('keydown',e=>{if(e.key.length===1||e.key==='Backspace'||e.key==='Delete'){promptStopped=true;window.clearTimeout(promptTimer);}});
-promptField.setAttribute('placeholder','');promptTimer=window.setTimeout(animatePrompt,500);
-
 const $=id=>document.getElementById(id);
 let currentUser=null, currentChatId=crypto.randomUUID(), conversation=[];
 const authMessage=$('authMessage'), authStatus=$('authStatus');
