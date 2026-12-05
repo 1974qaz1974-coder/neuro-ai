@@ -23,6 +23,11 @@ required = [
     "functions/v1/neuro-chat",
     "addEventListener('submit'",
     "saveCloudChat",
+    "historyPanel",
+    "historyList",
+    "newChatBtn",
+    "renderChatHistory",
+    "openCloudChat",
 ]
 missing = [item for item in required if item not in html]
 if missing:
