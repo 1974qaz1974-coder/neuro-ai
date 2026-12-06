@@ -92,6 +92,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
     <button class="btn" type="button" id="loginBtn">Войти</button>
     <button class="btn outline" type="button" id="signupBtn">Создать аккаунт</button>
+    <button class="btn outline" type="button" id="resetPasswordBtn">Забыли пароль?</button>
+    <button class="btn" type="button" id="updatePasswordBtn" hidden>Сохранить новый пароль</button>
     <button class="btn outline" type="button" id="logoutBtn" hidden>Выйти</button>
   </div>
   <p id="authMessage" class="muted" role="status" style="margin:10px 0 0"></p>
@@ -111,7 +113,7 @@ document.querySelectorAll('.tile-action').forEach(button=>button.addEventListene
  setTimeout(()=>input.focus({preventScroll:true}),450);
  if($('composeStatus'))$('composeStatus').textContent='Шаблон запроса добавлен. Дополните его своими деталями.';
 }));
-let currentUser=null, currentChatId=crypto.randomUUID(), conversation=[], cloudChats=[];
+let currentUser=null, recoveryMode=false, currentChatId=crypto.randomUUID(), conversation=[], cloudChats=[];
 const authMessage=$('authMessage'), authStatus=$('authStatus');
 let authCountdownTimer=null;
 function sayAuth(message,error=false){
@@ -132,7 +134,21 @@ function sayAuth(message,error=false){
     render();
   },1000);
 }
-function renderAuth(user){currentUser=user;$('authFields').hidden=!!user;$('loginBtn').hidden=!!user;$('signupBtn').hidden=!!user;$('logoutBtn').hidden=!user;authStatus.textContent=user?'· '+user.email:'· Войдите для облачной истории';}
+function renderAuth(user){
+ currentUser=user;
+ const normalLogin=!user&&!recoveryMode;
+ $('authFields').hidden=!!user&&!recoveryMode;
+ $('authName').hidden=recoveryMode;
+ $('authEmail').hidden=recoveryMode;
+ $('loginBtn').hidden=!normalLogin;
+ $('signupBtn').hidden=!normalLogin;
+ $('resetPasswordBtn').hidden=!normalLogin;
+ $('updatePasswordBtn').hidden=!recoveryMode;
+ $('logoutBtn').hidden=!user||recoveryMode;
+ $('authPassword').autocomplete=recoveryMode?'new-password':'current-password';
+ $('authPassword').placeholder=recoveryMode?'Новый пароль (не менее 8 символов)':'Пароль';
+ authStatus.textContent=recoveryMode?'· Восстановление доступа':user?'· '+user.email:'· Войдите для облачной истории';
+}
 function renderChatHistory(){
  const panel=$('historyPanel'),list=$('historyList');
  if(!currentUser||!cloudChats.length){panel.hidden=true;return;}
@@ -176,10 +192,42 @@ async function saveCloudChat(){
 async function syncProfile(user){const meta=user.user_metadata||{};const {error}=await supabase.from('profiles').upsert({id:user.id,email:user.email,full_name:meta.full_name||meta.name||null},{onConflict:'id'});if(error)console.warn('Profile sync:',error.message);}
 $('historyToggle').addEventListener('click',()=>{const list=$('historyList');list.hidden=!list.hidden;$('historyToggle').textContent=list.hidden?'Показать':'Скрыть';});
 $('newChatBtn').addEventListener('click',()=>{currentChatId=crypto.randomUUID();conversation=[];renderConversation();renderChatHistory();$('q').value='';$('q').focus();if($('composeStatus'))$('composeStatus').textContent='Новый диалог готов.';});
+$('resetPasswordBtn').addEventListener('click',async()=>{
+ const email=$('authEmail').value.trim();
+ if(!email){sayAuth('Сначала укажите электронную почту аккаунта.',true);$('authEmail').focus();return;}
+ sayAuth('Отправляем письмо для восстановления…');
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://1974qaz1974-coder.github.io/neuro-ai/'});
+ if(error){sayAuth('Не удалось отправить письмо: '+error.message,true);return;}
+ sayAuth('Если аккаунт с таким адресом существует, письмо для восстановления отправлено. Проверьте входящие и папку «Спам».');
+});
+$('updatePasswordBtn').addEventListener('click',async()=>{
+ const password=$('authPassword').value;
+ if(password.length<8){sayAuth('Новый пароль должен содержать не менее 8 символов.',true);return;}
+ sayAuth('Сохраняем новый пароль…');
+ const {data,error}=await supabase.auth.updateUser({password});
+ if(error){sayAuth('Не удалось изменить пароль: '+error.message,true);return;}
+ recoveryMode=false;
+ $('authPassword').value='';
+ renderAuth(data.user);
+ await syncProfile(data.user);
+ await loadCloudChats();
+ sayAuth('Пароль изменён. Вы вошли в свой аккаунт.');
+});
 $('signupBtn').addEventListener('click',async()=>{const email=$('authEmail').value.trim(),password=$('authPassword').value,name=$('authName').value.trim();if(!email||password.length<8){sayAuth('Укажите email и пароль не короче 8 символов.',true);return;}sayAuth('Создаём аккаунт…');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:'https://1974qaz1974-coder.github.io/neuro-ai/'}});if(error){sayAuth(error.message,true);return;}if(data.session){await syncProfile(data.user);renderAuth(data.user);await loadCloudChats();sayAuth('Аккаунт создан. Вы вошли в систему.');}else sayAuth('Проверьте почту и подтвердите адрес, затем войдите.');});
 $('loginBtn').addEventListener('click',async()=>{const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){sayAuth('Введите email и пароль.',true);return;}sayAuth('Выполняется вход…');const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){sayAuth(error.message,true);return;}await syncProfile(data.user);renderAuth(data.user);await loadCloudChats();sayAuth('Вы вошли. Облачная история активна.');});
 $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){sayAuth(error.message,true);return;}conversation=[];currentChatId=crypto.randomUUID();renderAuth(null);sayAuth('Вы вышли из аккаунта.');});
-supabase.auth.onAuthStateChange((_event,session)=>{renderAuth(session?.user||null);});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  recoveryMode=true;
+  renderAuth(session?.user||null);
+  $('authPassword').value='';
+  sayAuth('Перейдите по ссылке из письма. Теперь задайте новый пароль.');
+  $('authPassword').focus();
+  return;
+ }
+ if(event==='SIGNED_OUT')recoveryMode=false;
+ renderAuth(session?.user||null);
+});
 const {data:{session}}=await supabase.auth.getSession();if(session?.user){await syncProfile(session.user);renderAuth(session.user);await loadCloudChats();}else renderAuth(null);
 
 let sendingMessage=false;
