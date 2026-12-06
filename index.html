@@ -275,6 +275,8 @@ document.querySelector('#form').addEventListener('submit',async e=>{
    conversation.pop();q.value=v;
    add(result.message||result.error||'Сервис временно недоступен. Попробуйте ещё раз.');
    if(result.code==='AI_PROVIDER_NOT_CONFIGURED')sayAuth('Авторизация работает. Для ответов ИИ необходимо настроить секрет OPENAI_API_KEY в Supabase.',true);
+   else if(result.code==='AI_INSUFFICIENT_QUOTA')sayAuth('NEURO AI подключён, но баланс или лимит расходов OpenAI API исчерпан. Откройте настройки оплаты OpenAI API и пополните баланс либо увеличьте лимит. После этого повторите запрос.',true);
+   else if(result.code==='AI_BILLING_OR_LIMIT')sayAuth('OpenAI API отклонил запрос из-за биллинга или лимита расходов. Проверьте оплату и лимиты API.',true);
    else if(response.status===401){sayAuth('Сеанс входа истёк. Войдите в аккаунт повторно.',true);renderAuth(null);}
    else sayAuth('Не удалось получить ответ: '+(result.error||'ошибка сервера '+response.status),true);
    if(status)status.textContent='Запрос не потерян — он восстановлен в поле ввода.';
